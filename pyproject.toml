@@ -28,7 +28,7 @@ requires-python = ">=3.10"
 dependencies = [
     "aiida-core>=2.5,<3",
     "aiida-yambo>=3.1.0",
-    "aiida-wannier90-workflows>=3.1",
+    "aiida-wannier90-workflows @ git+https://github.com/mikibonacci/aiida-wannier90-workflows.git@compatible-yw90",
     # v5 writes the namelists as INPUTPP, as the protocols and the regression files of the tests do
     "aiida-quantumespresso>=5,<6",
 ]
