@@ -1,6 +1,7 @@
 """
 Utils for workflows at runtime.
 """
+
 from aiida import orm
 
 from aiida_quantumespresso.workflows.pw.base import PwBaseWorkChain
@@ -37,7 +38,9 @@ def get_yambo_converged_workchain(workchain: YamboConvergence) -> YamboWorkflow:
         story = workchain.outputs.collection.get_dict()["story"]
         converged = [
             (i, uid)
-            for i, (uid, flag) in enumerate(zip(_column(story, "uuid"), _column(story, "converged")))
+            for i, (uid, flag) in enumerate(
+                zip(_column(story, "uuid"), _column(story, "converged"))
+            )
             if flag
         ]
         if not converged:

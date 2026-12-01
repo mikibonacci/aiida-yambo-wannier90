@@ -2,13 +2,17 @@
 
 Every function acts on the builder (or a copy of its inputs) and keeps the related inputs consistent.
 """
+
 import typing as ty
 
 from aiida import orm
 from aiida.engine import ProcessBuilder
 
 from aiida_wannier90_workflows.utils.kpoints import create_kpoints_from_mesh
-from aiida_wannier90_workflows.utils.workflows.builder.setter import set_kpoints, set_num_bands
+from aiida_wannier90_workflows.utils.workflows.builder.setter import (
+    set_kpoints,
+    set_num_bands,
+)
 from aiida_wannier90_workflows.workflows.base.wannier90 import Wannier90BaseWorkChain
 from aiida_wannier90_workflows.workflows.optimize import Wannier90OptimizeWorkChain
 
@@ -48,7 +52,9 @@ def set_bands_kpath(  # pylint: disable=too-many-arguments
         if value is not None
     }
     if len(given) > 1:
-        raise ValueError(f"give only one of `path`, `kpoints`, `explicit_kpoints`, `distance`, got {sorted(given)}")
+        raise ValueError(
+            f"give only one of `path`, `kpoints`, `explicit_kpoints`, `distance`, got {sorted(given)}"
+        )
 
     for name in KPATH_INPUTS:
         if name in builder:
@@ -71,14 +77,21 @@ def set_bands_kpath(  # pylint: disable=too-many-arguments
 
 def _check_labels(kpoints: orm.KpointsData, name: str) -> None:
     if not isinstance(kpoints, orm.KpointsData):
-        raise TypeError(f"`{name}` must be a `KpointsData`, got {type(kpoints).__name__}")
+        raise TypeError(
+            f"`{name}` must be a `KpointsData`, got {type(kpoints).__name__}"
+        )
     if kpoints.labels is None:
         raise ValueError(f"`{name}` must have `labels`")
 
 
 #: the parameters of ``wannier90.x`` which must be the same in the first (DFT) and in the QP wannier90 runs, because
 #: the QP run reads the matrices computed by the first one
-WANNIER_SHARED_PARAMETERS = ("num_wann", "num_bands", "exclude_bands", "auto_projections")
+WANNIER_SHARED_PARAMETERS = (
+    "num_wann",
+    "num_bands",
+    "exclude_bands",
+    "auto_projections",
+)
 
 
 def sync_wannier90_qp(builder: ty.Union[ProcessBuilder, dict]) -> None:
@@ -89,7 +102,9 @@ def sync_wannier90_qp(builder: ty.Union[ProcessBuilder, dict]) -> None:
     """
     if "wannier90" not in builder or "wannier90_qp" not in builder:
         return
-    dft = builder["wannier90"]["wannier90"]["wannier90"]  # Optimize -> Base -> calculation
+    dft = builder["wannier90"]["wannier90"][
+        "wannier90"
+    ]  # Optimize -> Base -> calculation
     qp = builder["wannier90_qp"]["wannier90"]
     if "parameters" not in dft or "parameters" not in qp:
         return
@@ -119,12 +134,18 @@ def set_wannier_mesh(builder: ProcessBuilder, mesh: ty.Sequence[int]) -> None:
     """
     kpoints = create_kpoints_from_mesh(builder.structure, list(mesh))
     if "wannier90" in builder:
-        set_kpoints(builder["wannier90"], kpoints, process_class=Wannier90OptimizeWorkChain)
+        set_kpoints(
+            builder["wannier90"], kpoints, process_class=Wannier90OptimizeWorkChain
+        )
     if "wannier90_qp" in builder:
-        set_kpoints(builder["wannier90_qp"], kpoints, process_class=Wannier90BaseWorkChain)
+        set_kpoints(
+            builder["wannier90_qp"], kpoints, process_class=Wannier90BaseWorkChain
+        )
 
 
-def set_gw_mesh(builder: ProcessBuilder, mesh: ty.Sequence[int], force: bool = False) -> None:
+def set_gw_mesh(
+    builder: ProcessBuilder, mesh: ty.Sequence[int], force: bool = False
+) -> None:
     """Set the GW k-points mesh, skipping the GW convergence of the mesh (``GW_mesh``).
 
     :param force: use this mesh also for Wannier90 (``kpoints_force_gw``) instead of looking for a coarser commensurate one.
@@ -147,7 +168,12 @@ def set_wannier_bands(
     :param num_bands: the bands of the nscf calculation (``nbnd``), including the excluded ones.
     :param exclude_bands: bands excluded from the Wannierization, starting from 1.
     """
-    set_num_bands(builder["wannier90"], num_bands, exclude_bands, process_class=Wannier90OptimizeWorkChain)
+    set_num_bands(
+        builder["wannier90"],
+        num_bands,
+        exclude_bands,
+        process_class=Wannier90OptimizeWorkChain,
+    )
     if num_wann is not None:
         calculation = builder["wannier90"]["wannier90"]["wannier90"]
         parameters = calculation["parameters"].get_dict()
@@ -169,7 +195,9 @@ def set_projections(builder: ProcessBuilder, projections: ty.Sequence[str]) -> N
 ############################### yambo ###############################
 
 
-def set_qp_subsets(builder: ProcessBuilder, qp_per_subset: int = 50, parallel_runs: int = 4, **options) -> None:
+def set_qp_subsets(
+    builder: ProcessBuilder, qp_per_subset: int = 50, parallel_runs: int = 4, **options
+) -> None:
     """Set how the QP calculation is split (the QP splitter of ``YamboWorkflow``), in ``yambo_qp``.
 
     The QPs themselves are the ones of the bands of the Wannier functions at the k-points of the coarse mesh: they are
@@ -179,11 +207,17 @@ def set_qp_subsets(builder: ProcessBuilder, qp_per_subset: int = 50, parallel_ru
     """
     from aiida_yambo.workflows.yambowf import validate_QP_subsets_dict
 
-    subsets = {"qp_per_subset": qp_per_subset, "parallel_runs": parallel_runs, **options}
+    subsets = {
+        "qp_per_subset": qp_per_subset,
+        "parallel_runs": parallel_runs,
+        **options,
+    }
     validate_QP_subsets_dict(subsets)
     ignored = [key for key in ("boundaries", "range_QP", "explicit") if key in subsets]
     if ignored:
-        raise ValueError(f"{ignored} are set by the workchain from the Wannier90 bands and k-points")
+        raise ValueError(
+            f"{ignored} are set by the workchain from the Wannier90 bands and k-points"
+        )
     builder.yambo_qp.QP_subsets_dict = orm.Dict(subsets)
 
 
@@ -241,8 +275,14 @@ def set_resources(  # pylint: disable=too-many-arguments,too-many-locals
     steps = list(STEPS) if step == "all" else [step]
     unknown = [name for name in steps if name not in STEPS]
     if unknown:
-        raise ValueError(f"unknown step {unknown}, choose among {sorted(STEPS)} or 'all'")
-    if npool is not None and any(name not in PW_STEPS for name in steps) and step != "all":
+        raise ValueError(
+            f"unknown step {unknown}, choose among {sorted(STEPS)} or 'all'"
+        )
+    if (
+        npool is not None
+        and any(name not in PW_STEPS for name in steps)
+        and step != "all"
+    ):
         raise ValueError(f"`npool` is only for the Quantum ESPRESSO steps {PW_STEPS}")
 
     changed = []
@@ -264,7 +304,9 @@ def set_resources(  # pylint: disable=too-many-arguments,too-many-locals
                         resources[key] = value
                 options.resources = resources
             if threads is not None:
-                options.prepend_text = _with_omp(options.prepend_text if "prepend_text" in options else "", threads)
+                options.prepend_text = _with_omp(
+                    options.prepend_text if "prepend_text" in options else "", threads
+                )
             if time is not None:
                 options.max_wallclock_seconds = time
             if queue is not None:
@@ -272,11 +314,19 @@ def set_resources(  # pylint: disable=too-many-arguments,too-many-locals
             if account is not None:
                 options.account = account
             if prepend_text is not None:
-                options.prepend_text = (options.prepend_text if "prepend_text" in options else "") + "\n" + prepend_text
+                options.prepend_text = (
+                    (options.prepend_text if "prepend_text" in options else "")
+                    + "\n"
+                    + prepend_text
+                )
             if custom_scheduler_commands is not None:
                 options.custom_scheduler_commands = custom_scheduler_commands
             if npool is not None and name in PW_STEPS:
-                parallelization = namespace["parallelization"].get_dict() if "parallelization" in namespace else {}
+                parallelization = (
+                    namespace["parallelization"].get_dict()
+                    if "parallelization" in namespace
+                    else {}
+                )
                 parallelization["npool"] = npool
                 namespace["parallelization"] = orm.Dict(parallelization)
             changed.append(path)
@@ -299,14 +349,23 @@ STAGES = ("yambo", "yambo_qp", "ypp", "wannier90", "gw2wannier90", "wannier90_qp
 #: what a workchain which starts at a stage needs from the previous ones: argument -> path in the builder
 START_INPUTS: ty.Dict[str, ty.Dict[str, str]] = {
     "yambo_qp": {"parent_folder": "yambo_qp.parent_folder"},
-    "ypp": {"parent_folder": "ypp.parent_folder", "qp_db": "ypp.ypp.QP_DB", "nnkp": "ypp.ypp.nnkp_file"},
-    "wannier90": {"unsorted_eig": "gw2wannier90.unsorted_eig", "nnkp": "gw2wannier90.nnkp"},
+    "ypp": {
+        "parent_folder": "ypp.parent_folder",
+        "qp_db": "ypp.ypp.QP_DB",
+        "nnkp": "ypp.ypp.nnkp_file",
+    },
+    "wannier90": {
+        "unsorted_eig": "gw2wannier90.unsorted_eig",
+        "nnkp": "gw2wannier90.nnkp",
+    },
     "gw2wannier90": {
         "parent_folder": "gw2wannier90.parent_folder",
         "unsorted_eig": "gw2wannier90.unsorted_eig",
         "nnkp": "gw2wannier90.nnkp",
     },
-    "wannier90_qp": {"remote_input_folder": "wannier90_qp.wannier90.remote_input_folder"},
+    "wannier90_qp": {
+        "remote_input_folder": "wannier90_qp.wannier90.remote_input_folder"
+    },
 }
 
 
@@ -350,14 +409,20 @@ def start_from(builder: ProcessBuilder, stage: str, **parents) -> None:
 def print_summary(builder: ProcessBuilder) -> str:
     """Print (and return) what the workchain will do: the stages, the band path, the meshes, the Wannier functions."""
     lines = [f"YamboWannier90WorkChain: {builder.structure.get_formula()}"]
-    lines.append("stages: " + " -> ".join(stage for stage in STAGES if stage in builder))
+    lines.append(
+        "stages: " + " -> ".join(stage for stage in STAGES if stage in builder)
+    )
 
     if "kpoint_path" in builder:
         lines.append("band path: the high-symmetry points of `kpoint_path`")
     elif "bands_kpoints" in builder:
-        lines.append(f"band path: {len(builder.bands_kpoints.get_kpoints())} explicit k-points (`bands_kpoints`)")
+        lines.append(
+            f"band path: {len(builder.bands_kpoints.get_kpoints())} explicit k-points (`bands_kpoints`)"
+        )
     elif "bands_kpoints_distance" in builder:
-        lines.append(f"band path: seekpath, distance {builder.bands_kpoints_distance.value} (primitive cell)")
+        lines.append(
+            f"band path: seekpath, distance {builder.bands_kpoints_distance.value} (primitive cell)"
+        )
     else:
         lines.append("band path: seekpath (primitive cell)")
 
@@ -368,16 +433,23 @@ def print_summary(builder: ProcessBuilder) -> str:
         lines.append(
             f"wannier90: mesh {mesh}, num_wann {parameters.get('num_wann')}, num_bands {parameters.get('num_bands')}, "
             f"exclude_bands {parameters.get('exclude_bands')}, "
-            + ("projections " + str(calculation["projections"].get_list()) if "projections" in calculation
-               else f"auto_projections {parameters.get('auto_projections', False)}")
+            + (
+                "projections " + str(calculation["projections"].get_list())
+                if "projections" in calculation
+                else f"auto_projections {parameters.get('auto_projections', False)}"
+            )
         )
     if "GW_mesh" in builder:
-        lines.append(f"GW mesh: {builder.GW_mesh.get_kpoints_mesh()[0]} (forced for wannier90: {builder.get('kpoints_force_gw')})")
+        lines.append(
+            f"GW mesh: {builder.GW_mesh.get_kpoints_mesh()[0]} (forced for wannier90: {builder.get('kpoints_force_gw')})"
+        )
     if "yambo_qp" in builder and "QP_subsets_dict" in builder["yambo_qp"]:
-        lines.append(f"QP splitter: {builder['yambo_qp']['QP_subsets_dict'].get_dict()}")
+        lines.append(
+            f"QP splitter: {builder['yambo_qp']['QP_subsets_dict'].get_dict()}"
+        )
 
     resources = []
-    for name, paths in STEPS.items():
+    for _name, paths in STEPS.items():
         for path in paths:
             namespace = _namespace(builder, path)
             if namespace is None or "resources" not in namespace.metadata.options:
@@ -385,7 +457,11 @@ def print_summary(builder: ProcessBuilder) -> str:
             options = namespace.metadata.options
             resources.append(
                 f"  {path}: {dict(options.resources)}"
-                + (f", {options.max_wallclock_seconds} s" if "max_wallclock_seconds" in options else "")
+                + (
+                    f", {options.max_wallclock_seconds} s"
+                    if "max_wallclock_seconds" in options
+                    else ""
+                )
             )
     if resources:
         lines.append("resources:")

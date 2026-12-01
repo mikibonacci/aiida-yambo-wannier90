@@ -3,6 +3,7 @@ Parsers provided by aiida_skeaf.
 
 Register parsers via the "aiida.parsers" entry point in setup.json.
 """
+
 import pathlib
 import re
 import typing as ty

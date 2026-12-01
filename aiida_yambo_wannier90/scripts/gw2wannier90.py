@@ -773,16 +773,16 @@ def gw2wannier90(
     corrections_val = np.zeros((nk, nbndDFT + len(exbands)))
     corrections_mask = np.zeros_like(corrections_val, dtype=bool)
     idx_b = corrections[:, 0].astype(int) - 1
-    
+
     print(idx_b)
     # We may have negative band index:
-    
-    if len(np.where(idx_b<0)[0])>2:
+
+    if len(np.where(idx_b < 0)[0]) > 2:
         idx_b = idx_b - np.min(idx_b)
-    
+
     # end negative handling.
     print(idx_b)
-    
+
     idx_k = corrections[:, 1].astype(int) - 1
     corrections_val[idx_k, idx_b] = corrections[:, 2]
     corrections_mask[idx_k, idx_b] = True

@@ -1,4 +1,5 @@
 """The setters of the builder: each keeps the related inputs consistent, and the result is a valid process."""
+
 import pytest
 
 from aiida import orm
@@ -10,14 +11,20 @@ from aiida.manage import get_manager
 def builder(generate_builder_inputs):
     from aiida_yambo_wannier90.workflows import YamboWannier90WorkChain
 
-    return YamboWannier90WorkChain.get_builder_from_protocol(**generate_builder_inputs("Si"))
+    return YamboWannier90WorkChain.get_builder_from_protocol(
+        **generate_builder_inputs("Si")
+    )
 
 
 def _valid(builder):
     """The builder gives a valid process (the validators of the spec pass)."""
     from aiida_yambo_wannier90.workflows import YamboWannier90WorkChain
 
-    process = instantiate_process(get_manager().get_runner(), YamboWannier90WorkChain, **builder._inputs(prune=True))
+    process = instantiate_process(
+        get_manager().get_runner(),
+        YamboWannier90WorkChain,
+        **builder._inputs(prune=True),
+    )
     process.close()
     return True
 
@@ -33,7 +40,9 @@ def test_set_wannier_mesh_changes_every_place_where_it_appears(builder):
 
     assert _dft(builder).parameters.get_dict()["mp_grid"] == [5, 5, 5]
     assert builder.wannier90_qp.wannier90.parameters.get_dict()["mp_grid"] == [5, 5, 5]
-    assert len(builder.wannier90.nscf.kpoints.get_kpoints()) == len(_dft(builder).kpoints.get_kpoints())  # nscf == w90
+    assert len(builder.wannier90.nscf.kpoints.get_kpoints()) == len(
+        _dft(builder).kpoints.get_kpoints()
+    )  # nscf == w90
     assert len(_dft(builder).kpoints.get_kpoints()) == 125
     assert _valid(builder)
 
@@ -68,13 +77,21 @@ def test_set_projections_sets_both_runs_and_drops_auto_projections(builder):
     assert _dft(builder).projections.get_list() == ["Si:sp3"]
     assert builder.wannier90_qp.wannier90.projections.get_list() == ["Si:sp3"]
     assert "auto_projections" not in _dft(builder).parameters.get_dict()
-    assert "auto_projections" not in builder.wannier90_qp.wannier90.parameters.get_dict()
+    assert (
+        "auto_projections" not in builder.wannier90_qp.wannier90.parameters.get_dict()
+    )
 
 
 def test_set_qp_subsets_is_validated(builder):
     from aiida_yambo_wannier90.utils.setters import set_qp_subsets
 
-    set_qp_subsets(builder, qp_per_subset=20, parallel_runs=2, parallelism="auto", max_wallclock_seconds=600)
+    set_qp_subsets(
+        builder,
+        qp_per_subset=20,
+        parallel_runs=2,
+        parallelism="auto",
+        max_wallclock_seconds=600,
+    )
     assert builder.yambo_qp.QP_subsets_dict.get_dict() == {
         "qp_per_subset": 20,
         "parallel_runs": 2,
@@ -92,11 +109,27 @@ def test_set_qp_subsets_is_validated(builder):
 def test_set_resources_sets_the_step_everywhere_it_appears(builder):
     from aiida_yambo_wannier90.utils.setters import set_resources
 
-    paths = set_resources(builder, "gw", nodes=2, mpi=8, threads=4, time=1234, queue="long", prepend_text="module load yambo")
+    paths = set_resources(
+        builder,
+        "gw",
+        nodes=2,
+        mpi=8,
+        threads=4,
+        time=1234,
+        queue="long",
+        prepend_text="module load yambo",
+    )
 
     assert paths == ["yambo.ywfl.qp.yambo", "yambo_qp.qp.yambo"]
-    for options in (builder.yambo.ywfl.qp.yambo.metadata.options, builder.yambo_qp.qp.yambo.metadata.options):
-        assert dict(options.resources) == {"num_machines": 2, "num_mpiprocs_per_machine": 8, "num_cores_per_mpiproc": 4}
+    for options in (
+        builder.yambo.ywfl.qp.yambo.metadata.options,
+        builder.yambo_qp.qp.yambo.metadata.options,
+    ):
+        assert dict(options.resources) == {
+            "num_machines": 2,
+            "num_mpiprocs_per_machine": 8,
+            "num_cores_per_mpiproc": 4,
+        }
         assert options.max_wallclock_seconds == 1234 and options.queue_name == "long"
         assert options.prepend_text.splitlines()[0] == "export OMP_NUM_THREADS=4"
         assert "module load yambo" in options.prepend_text
@@ -155,14 +188,21 @@ def test_start_from_the_yambo_qp_with_a_mesh(builder):
 
 
 def test_print_summary(builder, capsys):
-    from aiida_yambo_wannier90.utils.setters import print_summary, set_bands_kpath, set_qp_subsets
+    from aiida_yambo_wannier90.utils.setters import (
+        print_summary,
+        set_bands_kpath,
+        set_qp_subsets,
+    )
 
     set_bands_kpath(builder, distance=0.05)
     set_qp_subsets(builder, 10, 3)
     text = print_summary(builder)
 
     assert capsys.readouterr().out.strip() == text
-    assert "stages: yambo -> yambo_qp -> ypp -> wannier90 -> gw2wannier90 -> wannier90_qp" in text
+    assert (
+        "stages: yambo -> yambo_qp -> ypp -> wannier90 -> gw2wannier90 -> wannier90_qp"
+        in text
+    )
     assert "seekpath, distance 0.05" in text
     assert "'qp_per_subset': 10" in text
     assert "mesh" in text and "num_wann" in text
@@ -176,4 +216,8 @@ def test_different_bands_in_the_two_wannier90_runs_are_rejected(builder):
     builder.wannier90_qp.wannier90.parameters = orm.Dict(parameters)
 
     with pytest.raises(ValueError, match="differs between"):
-        instantiate_process(get_manager().get_runner(), YamboWannier90WorkChain, **builder._inputs(prune=True))
+        instantiate_process(
+            get_manager().get_runner(),
+            YamboWannier90WorkChain,
+            **builder._inputs(prune=True),
+        )

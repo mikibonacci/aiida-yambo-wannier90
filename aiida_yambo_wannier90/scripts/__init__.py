@@ -1,4 +1,5 @@
 """Executable scripts which the calculations of the plugin run on the computer (they are not AiiDA plugins)."""
+
 import pathlib
 
 #: Absolute path of ``gw2wannier90.py``: the ``remote_abs_path`` of the code of ``Gw2wannier90Calculation``

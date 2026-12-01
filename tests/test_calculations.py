@@ -1,4 +1,5 @@
 """ Tests for calculations."""
+
 import numpy as np
 
 from aiida import orm

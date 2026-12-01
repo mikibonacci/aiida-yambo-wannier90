@@ -45,27 +45,26 @@ jobs:
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python 3.8
+    - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
-        python-version: "3.8"
-    - name: Install python dependencies
+        python-version: "3.12"
+    - name: Install MkDocs
       run: |
         pip install --upgrade pip
-        pip install -e .[docs]
-        reentry scan -r aiida
-    - name: Build docs
-      run: cd docs && make
+        pip install 'mkdocs>=1.6' 'mkdocs-material>=9.5'
+    - name: Build docs, warnings are errors
+      run: mkdocs build --strict
 
   pre-commit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python 3.8
+    - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
-        python-version: "3.8"
+        python-version: "3.12"
     - name: Install python dependencies
       run: |
         pip install --upgrade pip

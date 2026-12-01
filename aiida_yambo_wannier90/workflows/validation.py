@@ -1,4 +1,5 @@
 """Validation of the inputs of the ``YamboWannier90WorkChain`` (the spec validators)."""
+
 import typing as ty
 
 KPATH_INPUTS = ("kpoint_path", "bands_kpoints", "bands_kpoints_distance")
@@ -48,7 +49,10 @@ def validate_inputs(  # pylint: disable=inconsistent-return-statements,too-many-
         yambo_qp_inputs = inputs["yambo_qp"]
 
         if not should_run_yambo:
-            if "parent_folder" not in yambo_qp_inputs and not should_run_yambo_commensurate:
+            if (
+                "parent_folder" not in yambo_qp_inputs
+                and not should_run_yambo_commensurate
+            ):
                 return "`yambo_qp.parent_folder` is empty."
 
     if should_run_ypp:
@@ -85,7 +89,9 @@ def validate_inputs(  # pylint: disable=inconsistent-return-statements,too-many-
 
         # The QP run reads the matrices of the first one: same bands and Wannier functions
         if should_run_wannier90:
-            first = inputs["wannier90"]["wannier90"]["wannier90"]["parameters"].get_dict()
+            first = inputs["wannier90"]["wannier90"]["wannier90"][
+                "parameters"
+            ].get_dict()
             second = wannier90_qp_inputs["wannier90"]["parameters"].get_dict()
             for key in ("num_wann", "num_bands", "exclude_bands"):
                 if first.get(key) != second.get(key):

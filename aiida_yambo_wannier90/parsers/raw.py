@@ -3,6 +3,7 @@ Parsers provided by aiida_yambo_wannier90.
 
 Register parsers via the "aiida.parsers" entry point in setup.json.
 """
+
 import typing as ty
 
 
@@ -14,7 +15,7 @@ def parse_pw_output_kpoints(filecontent: ty.List[str]) -> ty.List:
     for line in lines:
         if "number of k points=" in line:
             numk_line = line.strip("\n").split()
-            num_kpoints = int(numk_line[4])
+            _num_kpoints = int(numk_line[4])
             # print(
             #     'Number of kpoints provided to Yambo through a NSCF calculation',
             #     num_kpoints)

@@ -1,4 +1,5 @@
 """Calculations for gw2wannier90.py."""
+
 import pathlib
 
 from aiida import orm

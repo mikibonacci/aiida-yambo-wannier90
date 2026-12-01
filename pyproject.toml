@@ -41,7 +41,7 @@ testing = [
     "pytest-cov",
     "pytest-regressions",
 ]
-pre-commit = ["pre-commit~=2.17", "pylint>=2.5.0,<2.9"]
+pre-commit = ["pre-commit>=3.2", "pylint>=3"]
 docs = [
     "mkdocs>=1.6",
     "mkdocs-material>=9.5",
@@ -85,9 +85,27 @@ disable = [
     "invalid-name",
     "duplicate-code",
     "import-outside-toplevel",
-    # black compatibility
-    "C0330",
-    "C0326",
+    # style checks of a code base which is not documented line by line: not enforced in the pre-commit
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "redefined-outer-name",  # the pytest fixtures
+    "unspecified-encoding",
+    "consider-using-f-string",
+    "consider-using-with",
+    "protected-access",
+    "line-too-long",  # black formats the code; comments and strings may be longer
+    "exec-used",  # the tests run the example scripts
+    "unused-argument",  # the pytest fixtures which only set up the profile
+    "consider-using-from-import",
+    "too-many-branches",
+    "too-many-nested-blocks",
+    "too-many-statements",
+    "too-many-lines",
+    "too-many-locals",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "unknown-option-value",  # an option of a newer pylint
 ]
 
 [tool.pytest.ini_options]

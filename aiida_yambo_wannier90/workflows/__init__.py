@@ -38,13 +38,13 @@ from aiida_yambo.workflows.yamboconvergence import YamboConvergence
 from aiida_yambo.workflows.yambowf import YamboWorkflow
 from aiida_yambo.workflows.ypprestart import YppRestart
 
-from aiida_yambo_wannier90.calculations.functions.kpath import kpoint_path_dict
 from aiida_yambo_wannier90.calculations.functions.kmesh import (
     find_commensurate_meshes,
     get_output_explicit_kpoints,
     is_commensurate,
     kmapper,
 )
+from aiida_yambo_wannier90.calculations.functions.kpath import kpoint_path_dict
 from aiida_yambo_wannier90.calculations.gw2wannier90 import Gw2wannier90Calculation
 from aiida_yambo_wannier90.common.types import Gw2wannier90SortMode
 from aiida_yambo_wannier90.utils.workflows import (
@@ -52,7 +52,11 @@ from aiida_yambo_wannier90.utils.workflows import (
     get_yambo_nscf,
 )
 
-from .validation import KPATH_INPUTS, validate_inputs, validate_kpath_inputs  # noqa: F401  # pylint: disable=unused-import
+from .validation import (  # noqa: F401  # pylint: disable=unused-import
+    KPATH_INPUTS,
+    validate_inputs,
+    validate_kpath_inputs,
+)
 
 __all__ = ["validate_inputs", "validate_kpath_inputs", "YamboWannier90WorkChain"]
 
@@ -431,6 +435,7 @@ class YamboWannier90WorkChain(
         """
         # pylint: disable=import-outside-toplevel,protected-access
         from aiida_quantumespresso.workflows.protocols.utils import recursive_merge
+
         from aiida_wannier90_workflows.utils.workflows.builder.projections import (
             guess_wannier_projection_types,
         )
@@ -449,7 +454,9 @@ class YamboWannier90WorkChain(
         ]
         missing = [name for name in required_codes if name not in codes]
         if missing:
-            raise ValueError(f"`codes` must contain {required_codes}, missing {missing}")
+            raise ValueError(
+                f"`codes` must contain {required_codes}, missing {missing}"
+            )
         # not the caller's dictionary
         codes = {
             key: code if isinstance(code, orm.Code) else orm.load_code(code)
@@ -569,7 +576,9 @@ class YamboWannier90WorkChain(
 
         # the overrides of the stages which have no builder of their own
         user = {
-            stage: stage_overrides[stage] for stage in ("yambo_qp", "ypp") if stage_overrides[stage]
+            stage: stage_overrides[stage]
+            for stage in ("yambo_qp", "ypp")
+            if stage_overrides[stage]
         }
         if user:
             builder = recursive_merge_builder(builder, user)
@@ -593,14 +602,19 @@ class YamboWannier90WorkChain(
         if "kpoint_path" in self.inputs:
             self.ctx.current_kpoint_list = self.inputs.kpoint_path
             self.ctx.current_kpoint_path = kpoint_path_dict(
-                self.inputs.kpoint_path, metadata={"call_link_label": "kpoint_path_dict"}
+                self.inputs.kpoint_path,
+                metadata={"call_link_label": "kpoint_path_dict"},
             )
         elif "bands_kpoints" in self.inputs:
             self.ctx.current_bands_kpoints = self.inputs.bands_kpoints
 
         # Converged mesh from YamboConvergence
         self.ctx.kpoints_gw_conv = None
-        if self.should_run_setup_kmesh() and not self.should_run_yambo_convergence() and not "GW_mesh" in self.inputs:
+        if (
+            self.should_run_setup_kmesh()
+            and not self.should_run_yambo_convergence()
+            and not "GW_mesh" in self.inputs
+        ):
             # `setup_kmesh` need `self.ctx.kpoints_gw_conv`, I assume that
             # the parent of `yambo_qp` is a converged mesh.
             # Since the workchain runs sequentially, the `yambo_qp` must be
@@ -630,7 +644,10 @@ class YamboWannier90WorkChain(
                 kmesh_gw_conv = get_mesh_from_kpoints(self.ctx.kpoints_gw_conv)
                 kmesh_w90_input = get_mesh_from_kpoints(self.ctx.kpoints_w90_input)
 
-                if not is_commensurate(kmesh_gw_conv, kmesh_w90_input) and not 'GW_mesh' in self.inputs:
+                if (
+                    not is_commensurate(kmesh_gw_conv, kmesh_w90_input)
+                    and not "GW_mesh" in self.inputs
+                ):
                     self.report(
                         f"Skipping GW convergence, but GW converged mesh {kmesh_gw_conv} "
                         f"is not commensurate with W90 input mesh {kmesh_w90_input}"
@@ -659,7 +676,7 @@ class YamboWannier90WorkChain(
         result = seekpath_structure_analysis(**args)
 
         self.ctx.current_structure = result["primitive_structure"]
-        
+
         self.ctx.current_kpoint_list = result["explicit_kpoints"]
 
         # Add `kpoint_path` for Wannier bands
@@ -775,7 +792,10 @@ class YamboWannier90WorkChain(
         """Whether to run again yambo on the commensurate kmesh."""
 
         if "yambo_qp" in self.inputs.keys():
-            if "GW_mesh" in self.inputs and not 'parent_folder' in self.inputs["yambo_qp"]:
+            if (
+                "GW_mesh" in self.inputs
+                and not "parent_folder" in self.inputs["yambo_qp"]
+            ):
                 return True
 
         if not self.should_run_yambo_convergence():
@@ -797,7 +817,9 @@ class YamboWannier90WorkChain(
         inputs.nscf.pw.structure = self.ctx.current_structure
 
         if self.should_run_yambo_convergence():
-            converged_wkchain = get_yambo_converged_workchain(self.ctx.wkchain_yambo_conv)
+            converged_wkchain = get_yambo_converged_workchain(
+                self.ctx.wkchain_yambo_conv
+            )
             inputs.qp.yambo.parameters = converged_wkchain.inputs.qp.yambo.parameters
 
         # Use commensurate mesh
@@ -929,7 +951,9 @@ class YamboWannier90WorkChain(
         inputs.parent_folder = parent_wkchain.outputs.remote_folder
 
         # Use converged output folder
-        settings: dict = inputs.qp.yambo.settings.get_dict() if "settings" in inputs.qp.yambo else {}
+        settings: dict = (
+            inputs.qp.yambo.settings.get_dict() if "settings" in inputs.qp.yambo else {}
+        )
         settings.update({"INITIALISE": False, "COPY_SAVE": True, "COPY_DBS": True})
         inputs.qp.yambo.settings = orm.Dict(settings)
 
@@ -972,11 +996,11 @@ class YamboWannier90WorkChain(
         )["wannier90"]
 
         inputs.wannier90.structure = self.ctx.current_structure
-        
+
         params = inputs.wannier90.parameters.get_dict()
         params["bands_plot"] = False
         inputs.wannier90.parameters = orm.Dict(params)
-        
+
         # no bands are computed in the postprocessing, but the path is kept in the inputs
         if self.ctx.current_kpoint_path is not None:
             inputs.wannier90.kpoint_path = self.ctx.current_kpoint_path
@@ -1041,7 +1065,9 @@ class YamboWannier90WorkChain(
                 inputs.ypp.QP_DB = yambo_wkchain.outputs.merged_QP
             else:
                 inputs.ypp.QP_DB = yambo_wkchain.outputs.QP_db
-            inputs.parent_folder = self.ctx.wkchain_yambo_qp.outputs.remote_folder.creator.outputs.remote_folder
+            inputs.parent_folder = (
+                self.ctx.wkchain_yambo_qp.outputs.remote_folder.creator.outputs.remote_folder
+            )
 
         if self.should_run_wannier90_pp():
             inputs.ypp.nnkp_file = self.ctx.wkchain_wannier90_pp.outputs.nnkp_file
@@ -1264,7 +1290,11 @@ class YamboWannier90WorkChain(
         )
         for name, process_class, namespace in stages:
             if name in self.ctx:
-                self.out_many(self.exposed_outputs(self.ctx[name], process_class, namespace=namespace))
+                self.out_many(
+                    self.exposed_outputs(
+                        self.ctx[name], process_class, namespace=namespace
+                    )
+                )
 
         self.out_many(
             self.exposed_outputs(

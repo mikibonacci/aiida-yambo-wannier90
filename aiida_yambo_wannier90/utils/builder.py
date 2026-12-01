@@ -1,6 +1,7 @@
 """
 Utils for builder.
 """
+
 import typing as ty
 
 from aiida import orm
@@ -9,8 +10,8 @@ from aiida.engine.processes import ProcessBuilder, ProcessBuilderNamespace
 
 from aiida_quantumespresso.workflows.pw.base import PwBaseWorkChain
 
-from aiida_wannier90_workflows.workflows.optimize import Wannier90OptimizeWorkChain
 from aiida_wannier90_workflows.workflows.base.wannier90 import Wannier90BaseWorkChain
+from aiida_wannier90_workflows.workflows.optimize import Wannier90OptimizeWorkChain
 
 from aiida_yambo_wannier90.workflows import YamboWannier90WorkChain
 

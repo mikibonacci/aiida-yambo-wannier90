@@ -1,4 +1,5 @@
 """The examples are what users copy: they run with test nodes, and the inputs they build must be valid."""
+
 import pytest
 
 from .example_harness import install_submit, make_environment, run_example
@@ -13,13 +14,22 @@ def environment(aiida_profile, aiida_localhost, monkeypatch):
 
 RUNS = (
     [("01_wannier90_dft_bands.py", {})]
-    + [("02_custom_kpath.py", {"KPATH_MODE": mode}) for mode in ("seekpath", "distance", "path", "kpoints", "explicit")]
+    + [
+        ("02_custom_kpath.py", {"KPATH_MODE": mode})
+        for mode in ("seekpath", "distance", "path", "kpoints", "explicit")
+    ]
     + [
         ("03_gw_wannier90_from_scratch.py", {}),
         ("04_from_existing_gw.py", {"STAGE": "yambo_qp", "PARENT_PK": "{PARENT_PK}"}),
         ("04_from_existing_gw.py", {"STAGE": "yambo_qp", "GW_MESH": [4, 4, 4]}),
-        ("04_from_existing_gw.py", {"STAGE": "ypp", "PARENT_PK": "{PARENT_PK}", "QP_DB_PK": "{QP_DB_PK}"}),
-        ("04_from_existing_gw.py", {"STAGE": "wannier90_qp", "REMOTE_PK": "{REMOTE_PK}"}),
+        (
+            "04_from_existing_gw.py",
+            {"STAGE": "ypp", "PARENT_PK": "{PARENT_PK}", "QP_DB_PK": "{QP_DB_PK}"},
+        ),
+        (
+            "04_from_existing_gw.py",
+            {"STAGE": "wannier90_qp", "REMOTE_PK": "{REMOTE_PK}"},
+        ),
     ]
 )
 
@@ -27,7 +37,11 @@ RUNS = (
 @pytest.mark.parametrize("script, overrides", RUNS, ids=[f"{s}-{o}" for s, o in RUNS])
 def test_example_builds_valid_inputs(environment, script, overrides):
     overrides = {
-        key: environment.settings[value.strip("{}")] if isinstance(value, str) and value.startswith("{") else value
+        key: (
+            environment.settings[value.strip("{}")]
+            if isinstance(value, str) and value.startswith("{")
+            else value
+        )
         for key, value in overrides.items()
     }
 
@@ -41,15 +55,19 @@ def test_the_kpath_example_sets_the_chosen_source(environment):
 
     run_example("02_custom_kpath.py", environment.settings, {"KPATH_MODE": "explicit"})
 
-    (_, inputs), = environment.submitted
+    ((_, inputs),) = environment.submitted
     assert "bands_kpoints" in inputs and "kpoint_path" not in inputs
-    assert isinstance(inputs["bands_kpoints"], orm.KpointsData) and len(inputs["bands_kpoints"].get_kpoints()) == 30
+    assert (
+        isinstance(inputs["bands_kpoints"], orm.KpointsData)
+        and len(inputs["bands_kpoints"].get_kpoints()) == 30
+    )
 
 
 def test_the_plot_example_reads_the_bands(aiida_profile, tmp_path, monkeypatch):
     import runpy
 
     import numpy as np
+
     from aiida import orm
     from aiida.common.links import LinkType
 
@@ -65,7 +83,9 @@ def test_the_plot_example_reads_the_bands(aiida_profile, tmp_path, monkeypatch):
 
     workchain = orm.WorkflowNode().store()
     for name in ("wannier90", "wannier90_qp"):
-        bands_data().base.links.add_incoming(workchain, link_type=LinkType.RETURN, link_label=f"band_structures__{name}")
+        bands_data().base.links.add_incoming(
+            workchain, link_type=LinkType.RETURN, link_label=f"band_structures__{name}"
+        )
 
     namespace = runpy.run_path(str(EXAMPLES / "05_plot_results.py"), run_name="example")
     monkeypatch.chdir(tmp_path)

@@ -5,6 +5,7 @@ they run for real with the settings which point to the database replaced by test
 request (``overrides``), and ``aiida.engine.submit`` replaced by a function which does not submit but validates the
 inputs against the process spec (what AiiDA does when submitting), so an API change which breaks an example fails a test.
 """
+
 import pathlib
 import re
 from types import SimpleNamespace
@@ -34,13 +35,17 @@ def make_environment(computer):
     for setting, entry_point in CODES.items():
         label = f"{entry_point}-{uuid4().hex[:8]}"
         orm.Code(
-            label=label, input_plugin_name=entry_point, remote_computer_exec=[computer, "/bin/true"]
+            label=label,
+            input_plugin_name=entry_point,
+            remote_computer_exec=[computer, "/bin/true"],
         ).store()
         settings[setting] = f"{label}@{computer.label}"
 
     calculation = orm.CalcJobNode(computer=computer).store()
     remote = orm.RemoteData(computer=computer, remote_path="/tmp/parent")
-    remote.base.links.add_incoming(calculation, link_type=LinkType.CREATE, link_label="remote_folder")
+    remote.base.links.add_incoming(
+        calculation, link_type=LinkType.CREATE, link_label="remote_folder"
+    )
     remote.store()
     qp_db = orm.SinglefileData.from_string("ndb.QP", filename="ndb.QP").store()
     nnkp = orm.SinglefileData.from_string("nnkp", filename="aiida.nnkp").store()
@@ -63,16 +68,21 @@ def install_submit(monkeypatch, submitted):
     from aiida.engine.utils import instantiate_process
     from aiida.manage import get_manager
 
+    import aiida_wannier90_workflows.workflows  # noqa: F401  # pylint: disable=unused-import
+
     # the plugin modules must be imported before: they should not get the replacement of `submit`
     import aiida_yambo_wannier90.workflows  # noqa: F401  # pylint: disable=unused-import
-    import aiida_wannier90_workflows.workflows  # noqa: F401  # pylint: disable=unused-import
 
     def submit(process, **inputs):
         if hasattr(process, "process_class"):  # a builder
-            process_class, inputs = process.process_class, process._inputs(prune=True)  # pylint: disable=protected-access
+            process_class, inputs = process.process_class, process._inputs(
+                prune=True
+            )  # pylint: disable=protected-access
         else:
             process_class = process
-        instantiated = instantiate_process(get_manager().get_runner(), process_class, **inputs)
+        instantiated = instantiate_process(
+            get_manager().get_runner(), process_class, **inputs
+        )
         instantiated.close()
         submitted.append((process_class, inputs))
         return SimpleNamespace(pk=1, uuid="00000000-0000-0000-0000-000000000000")
@@ -96,4 +106,7 @@ def run_example(script, settings, overrides=None):
         source = replace(source, name, value, required=False)
     for name, value in (overrides or {}).items():
         source = replace(source, name, value, required=True)
-    exec(compile(source, str(path), "exec"), {"__name__": "__main__", "__file__": str(path)})  # pylint: disable=exec-used
+    exec(
+        compile(source, str(path), "exec"),
+        {"__name__": "__main__", "__file__": str(path)},
+    )  # pylint: disable=exec-used

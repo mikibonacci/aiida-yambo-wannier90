@@ -1,4 +1,5 @@
 """Fixtures for testing workflows."""
+
 import io
 import pathlib
 
@@ -138,7 +139,6 @@ def pseudo_dojo(aiida_profile, generate_upf_data):
     """Create an SSSP pseudo potential family from scratch."""
     from aiida.common.constants import elements
     from aiida.plugins import GroupFactory
-
 
     # SsspFamily = GroupFactory('pseudo.family.sssp')
     PseudoDojoFamily = GroupFactory("pseudo.family.pseudo_dojo")
@@ -309,7 +309,9 @@ def generate_builder_inputs(fixture_code, generate_structure):
 
 try:
     import pytest_regressions  # noqa: F401  # pylint: disable=unused-import
-except ImportError:  # minimal stand-in of the ``data_regression`` fixture, to run the tests without the plugin
+except (
+    ImportError
+):  # minimal stand-in of the ``data_regression`` fixture, to run the tests without the plugin
 
     @pytest.fixture
     def data_regression(request):

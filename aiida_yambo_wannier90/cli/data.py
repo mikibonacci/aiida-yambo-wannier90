@@ -5,6 +5,7 @@ Register new commands either via the "console_scripts" entry point or plug them
 directly into the 'verdi' command by using AiiDA-specific entry points like
 "aiida.cmdline.data" (both in the setup.json file).
 """
+
 import sys
 
 import click
@@ -35,7 +36,7 @@ def list_():  # pylint: disable=redefined-builtin
     results = qb.all()
 
     s = ""
-    for result in results:
+    for result in results:  # pylint: disable=not-an-iterable
         obj = result[0]
         s += f"{str(obj)}, pk: {obj.pk}\n"
     sys.stdout.write(s)

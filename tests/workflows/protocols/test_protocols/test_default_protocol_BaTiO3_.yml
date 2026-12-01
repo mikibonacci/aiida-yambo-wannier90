@@ -184,6 +184,7 @@ yambo:
     max: 0.8
     max_concurrent_steps: 4
     max_iterations: 4
+    min: 0.1
     mirror_values: []
     start: 0.8
     steps: 4

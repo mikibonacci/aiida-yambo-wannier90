@@ -1,4 +1,5 @@
 """K-path helpers: from a path given by the user (labels and coordinates) to the objects Wannier90 wants."""
+
 import typing as ty
 
 import numpy as np
@@ -31,7 +32,9 @@ def kpoints_from_path(
     """
     if len(path) == 0:
         raise ValueError("`path` must have at least one segment")
-    missing = sorted({label for segment in path for label in segment} - set(point_coords))
+    missing = sorted(
+        {label for segment in path for label in segment} - set(point_coords)
+    )
     if missing:
         raise ValueError(f"`point_coords` has no coordinates for {missing}")
 
@@ -45,7 +48,10 @@ def kpoints_from_path(
     for start, end in path:
         if start != previous_end:
             add(start, point_coords[start])
-        middle = 0.5 * (np.array(point_coords[start], dtype=float) + np.array(point_coords[end], dtype=float))
+        middle = 0.5 * (
+            np.array(point_coords[start], dtype=float)
+            + np.array(point_coords[end], dtype=float)
+        )
         points.append(list(middle))
         add(end, point_coords[end])
         previous_end = end
