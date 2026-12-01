@@ -3,6 +3,10 @@
 The stages run in this order: `yambo` (GW convergence) → `yambo_qp` → `ypp` → `wannier90` → `gw2wannier90` → `wannier90_qp`.
 `start_from(builder, stage, **data)` removes the earlier stages and sets the data they would have produced.
 
+To reuse the DFT of the first wannier90 run (an SCF or an NSCF done elsewhere), give
+`wannier_scf_parent_folder=` or `wannier_nscf_parent_folder=` (a `RemoteData`, not both) to `get_builder_from_protocol`: the
+following steps of that run are wired on it. They need `aiida-wannier90-workflows` 3.1 or newer.
+
 ```python
 --8<-- "examples/04_from_existing_gw.py:start_from"
 ```

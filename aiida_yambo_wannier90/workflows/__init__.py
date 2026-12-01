@@ -418,6 +418,8 @@ class YamboWannier90WorkChain(
         NLCC: bool = True,
         RIM_v: bool = True,
         RIM_W: bool = False,
+        wannier_scf_parent_folder: orm.RemoteData = None,
+        wannier_nscf_parent_folder: orm.RemoteData = None,
     ) -> ProcessBuilder:
         """Return a builder prepopulated with inputs selected according to the chosen protocol.
 
@@ -431,6 +433,9 @@ class YamboWannier90WorkChain(
             ``wannier90_qp``, and the keys of this workchain. The values are merged in the inputs of the stage.
         :param wannier_projection_type, disentanglement_type, frozen_type: how the Wannier functions are built; the
             last two are guessed from the first one if not given. They are used by both wannier90 runs.
+        :param wannier_scf_parent_folder, wannier_nscf_parent_folder: the remote folder of an SCF (or NSCF) run done
+            elsewhere, to reuse it for the DFT of the first wannier90 run (the nscf and the following steps are wired
+            on it; mutually exclusive). The GW calculations are not affected: see ``start_from``.
         :return: a builder; see :mod:`aiida_yambo_wannier90.utils.setters` to change it, and ``print_summary``.
         """
         # pylint: disable=import-outside-toplevel,protected-access
@@ -521,6 +526,8 @@ class YamboWannier90WorkChain(
             projection_type=wannier_projection_type,
             disentanglement_type=disentanglement_type,
             frozen_type=frozen_type,
+            scf_parent_folder=wannier_scf_parent_folder,
+            nscf_parent_folder=wannier_nscf_parent_folder,
         )
         # No reference PW bands, so we stop optimization
         wannier_builder.optimize_disproj = False

@@ -245,3 +245,33 @@ def test_results_exposes_the_outputs_of_the_stages_which_ran(workchain, monkeypa
         ("w90", Wannier90OptimizeWorkChain, "wannier90"),
         ("w90qp", Wannier90BaseWorkChain, "wannier90_qp"),
     ]
+
+
+def test_the_dft_of_the_wannier90_run_can_start_from_a_parent_folder(
+    generate_builder_inputs, aiida_localhost
+):
+    """The parent folders go to the first wannier90 run (the option of aiida-wannier90-workflows 3.1)."""
+    parent = orm.RemoteData(computer=aiida_localhost, remote_path="/tmp/nscf").store()
+
+    builder = _builder(generate_builder_inputs, wannier_nscf_parent_folder=parent)
+
+    inputs = builder.wannier90._inputs(prune=True)
+    assert (
+        "scf" not in inputs and "nscf" not in inputs
+    )  # the DFT of that run is not computed
+    assert inputs["pw2wannier90"]["pw2wannier90"]["parent_folder"] == parent
+    # the GW calculations, and the second wannier90 run, still have their own steps
+    assert builder.yambo_qp.scf and builder.yambo_qp.nscf
+
+
+def test_both_parent_folders_of_the_wannier90_run_are_refused(
+    generate_builder_inputs, aiida_localhost
+):
+    parent = orm.RemoteData(computer=aiida_localhost, remote_path="/tmp/pw").store()
+
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        _builder(
+            generate_builder_inputs,
+            wannier_scf_parent_folder=parent,
+            wannier_nscf_parent_folder=parent,
+        )

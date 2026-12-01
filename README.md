@@ -7,7 +7,7 @@ GW-corrected, Wannier-interpolated band structures with [AiiDA](https://www.aiid
 
 ## Installation
 
-Python >= 3.10, `aiida-core` 2.x and a recent `aiida-yambo` (>= 3.1):
+Python >= 3.10, `aiida-core` 2.x, `aiida-yambo` >= 3.1, `aiida-wannier90-workflows` >= 3.1 and `aiida-quantumespresso` 5:
 
 ```bash
 pip install -e .

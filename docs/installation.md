@@ -1,7 +1,8 @@
 # Installation
 
-It needs Python 3.10 or newer, `aiida-core` 2.x and a recent `aiida-yambo` (3.1 or newer: the version with the `qp` and `bse`
-namespaces).
+It needs Python 3.10 or newer, `aiida-core` 2.x, `aiida-yambo` 3.1 or newer (the version with the `qp` and `bse`
+namespaces), `aiida-wannier90-workflows` 3.1 or newer and `aiida-quantumespresso` 5 (it writes the `pw2wannier90` namelist
+as `INPUTPP`; if you give overrides for it, use that key).
 
 ```bash
 git clone https://github.com/aiidaplugins/aiida-yambo-wannier90

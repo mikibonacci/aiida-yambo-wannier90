@@ -9,8 +9,8 @@ How to look: `verdi process status <pk>`, `verdi process report <pk>` (the workc
 
 ## 0. Setup
 
-- [ ] `pip install -e .` in an environment with `aiida-yambo` >= 3.1 (the branch with `qp`/`bse` namespaces), `aiida-wannier90-workflows` 2.7,
-      `aiida-quantumespresso`; `verdi plugin list aiida.workflows` lists `yambo_wannier90`.
+- [ ] `pip install -e .` in an environment with `aiida-yambo` >= 3.1 (the branch with `qp`/`bse` namespaces), `aiida-wannier90-workflows` >= 3.1,
+      `aiida-quantumespresso` 5; `verdi plugin list aiida.workflows` lists `yambo_wannier90`.
 - [ ] The eight codes exist (`docs/installation.md`). `gw2wannier90`: its `remote_abs_path` is the output of
       `python -c "from aiida_yambo_wannier90.scripts import GW2WANNIER90_SCRIPT; print(GW2WANNIER90_SCRIPT)"`; on a remote cluster the script is
       copied there and is executable.
